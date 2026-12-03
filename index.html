@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學會學分與課程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 冷靜的換證進度報告，像報紙圖表組的一頁
+   IDEA: 專科證書換證「積分條」——三道門檻一眼看出差多少
+   PICTURE: 三條大進度條（240、180、60），已入帳＋年會預估兩段
+   COLOUR and TYPE: 淡粉底、墨黑字、青綠＝已入帳、酒紅＝最缺；Libre Franklin＋Noto Sans TC
+   LAYOUT: 結論標題→進度條→接下來的日期→課程評分→會費與聯絡 */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5d57,#b5a59d);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#e0547f);--line:light-dark(#e9c9bf,#3d302a);--track:light-dark(#f3cfc4,#3a2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;font-weight:800;margin:0 0 14px}
+.lede{color:var(--mute);margin:0 0 6px;max-width:62ch}
+.upd{font-size:13px;color:var(--mute)}
+.meters{display:grid;gap:22px;margin-top:26px}
+.m .lab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.m .lab b{font-size:20px;white-space:nowrap}
+.bar{position:relative;height:30px;background:var(--track);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar span{position:absolute;top:0;bottom:0;left:0}
+.bar .now{background:var(--teal)}
+.bar .soon{background:repeating-linear-gradient(135deg,var(--teal) 0 6px,transparent 6px 11px);opacity:.55}
+.m .note{font-size:14px;color:var(--mute)}
+.m.hot .lab b{color:var(--claret)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:14px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.big div{background:var(--card);border-radius:6px;padding:12px 14px}
+.big b{display:block;font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.1}
+.big small{color:var(--mute);font-size:13px}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:6.5em 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sched time{font-weight:800;white-space:nowrap}
+.sched .who{font-size:13px;color:var(--mute)}
+.sched li.past{opacity:.45}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border-top:0}
+.g{display:inline-block;min-width:30px;text-align:center;font-weight:800;border-radius:4px;padding:2px 6px;color:#fff}
+.gA{background:var(--claret)}.gB{background:var(--teal)}.gC{background:#8a7c76}
+.nw{white-space:nowrap}
+.legend{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border-radius:6px;padding:16px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:4px 0;font-size:15px}
+a{color:var(--teal)}
+.foot{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.sched li{grid-template-columns:5.5em 1fr}}
+@media(prefers-reduced-motion:no-preference){.bar span{transition:width .9s ease-out}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+  <h1>TAO 換證還差 184.4 分，最缺的是 TAO 自己的課</h1>
+  <p class="lede">專科證書 2030-01-30 到期，6 年要 240 分。年會最多算 120 分，所以一定還要上 TAO 繼續教育課程。</p>
+  <p class="upd">學分：TAO 積分頁 2026/10/30 版　｜　本頁更新：2026-12-03</p>
+  <div class="meters" id="meters"></div>
+  <div class="key"><span><i style="background:var(--teal)"></i>已入帳</span><span><i style="background:repeating-linear-gradient(135deg,var(--teal) 0 4px,transparent 4px 7px)"></i>12/8–9 年會預估（+26.6，還沒入帳）</span></div>
+  <div class="big">
+    <div><b>55.6</b><small>目前總分／240</small></div>
+    <div><b>約 82</b><small>年會入帳後（估）</small></div>
+    <div><b>約 53</b><small>還要上的 TAO 課（分）</small></div>
+    <div id="days"><b>—</b><small>距離到期</small></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>接下來的日期</h2>
+  <ul class="sched" id="sched"></ul>
+</section>
+
+<section class="band">
+  <h2>可以報的課（A／B／C）</h2>
+  <ul class="legend">
+    <li><span class="g gA">A</span>　TAO 繼續教育課程、國際研討會。最缺的一塊，只有 TAO 的課補得到。</li>
+    <li><span class="g gB">B</span>　TAO 年會，或其他學會有「矯正學分」的活動（只算總分，還能補約 45.8）。</li>
+    <li><span class="g gC">C</span>　沒有矯正學分，對換證沒幫助。</li>
+  </ul>
+  <table class="stack">
+    <thead><tr><th>評分</th><th>日期</th><th>課程</th><th>會員價</th><th>說明</th></tr></thead>
+    <tbody id="courses"></tbody>
+  </table>
+  <p class="foot">TAO 2027 年的課還沒公布（往年一年約 9 場整天課，多半週日；公布了會是 A）。每月 1 號自動查兩個學會官網，有新課會列在早上 7:30 的 LINE。</p>
+</section>
+
+<section class="band">
+  <h2>會費與聯絡</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>TAO 中華民國齒顎矯正學會</h3>
+      <p>常年會費每年 7,000。已繳到 115 年（12/3 刷卡，等入帳確認）。下一筆：116 年。</p>
+      <p>電話 02-2702-5499　｜　tao.taiwan@msa.hinet.net</p>
+      <p><a href="https://mbs.tao.org.tw/mbstao/mbstao_mbrm_login.jsp">會員登入</a>　｜　<a href="https://www.tao.org.tw/zh-tw/lecture.php">課程</a></p>
+    </div>
+    <div class="card">
+      <h3>TAAO 中華民國隱形矯正學會</h3>
+      <p>常年會費每年 5,000。116 年要在 12/31 前繳，才能買年會超早鳥。</p>
+      <p>LINE／電話 0965348350　｜　taaotaa01234@gmail.com</p>
+      <p><a href="https://www.taao.com.tw/products/index.php?title_id=21355">活動與課程</a>　｜　<a href="https://www.taao.com.tw/member/login.php">會員登入</a></p>
+    </div>
+  </div>
+  <p class="foot">密碼忘記：Mac 上雙擊「學會／查學會密碼.command」。</p>
+</section>
+
+<script>
+{
+const meters=[
+  {name:'總分',need:240,now:55.6,soon:26.6,note:'還差 184.4；年會入帳後約差 158'},
+  {name:'第 1–5 款（TAO 年會＋課程＋國際會＋論文）',need:180,now:41.4,soon:26.6,note:'還差 138.6；其中年會最多算 120'},
+  {name:'第 2–5 款（年會以外的 TAO 課、國際會）',need:60,now:7.2,soon:0,note:'還差 52.8，最缺；只有上 TAO 的課補得到',hot:true}
+];
+document.getElementById('meters').innerHTML=meters.map(m=>{
+  const a=Math.min(100,m.now/m.need*100),b=Math.min(100-a,m.soon/m.need*100);
+  return `<div class="m${m.hot?' hot':''}"><div class="lab"><span>${m.name}</span><b>${m.now}／${m.need}</b></div>
+  <div class="bar"><span class="now" style="width:${a}%"></span><span class="soon" style="left:${a}%;width:${b}%"></span></div>
+  <div class="note">${m.note}</div></div>`}).join('');
+
+const today=new Date();today.setHours(0,0,0,0);
+const end=new Date(2030,0,30);
+const d=Math.round((end-today)/864e5),y=Math.floor(d/365),mo=Math.round((d-y*365)/30.4);
+document.getElementById('days').innerHTML=`<b>${y} 年 ${mo} 個月</b><small>距離 2030-01-30 到期</small>`;
+
+const sched=[
+  ['2026-12-06','12/6–9','TAO','2026 TAO 年會（12/8–9 大會 26.6 分）。記得簽到、簽退。'],
+  ['2026-12-07','12/7','TAO','識別證英文名字有問題才打 02-2702-5499'],
+  ['2026-12-31','12/31','TAAO','繳 116 年會費 5,000，再報 2027 年會超早鳥；冬季研討會早鳥也截止（12/24 起 LINE 提醒）'],
+  ['2027-01-01','1/1','兩邊','每月自動查新課並評分（之後每月 1 號）'],
+  ['2027-01-05','1/5','TAO','確認 114、115 年會費入帳（LINE 提醒）'],
+  ['2027-01-09','1/9','TAO','自動查年會學分有沒有入帳，結果在 LINE'],
+  ['2027-01-31','1/31','TAAO','4/18 春季研討會早鳥截止（1/24 起 LINE 提醒）'],
+  ['2030-01-30','2030/1/30','TAO','專科證書到期，要 240 分']
+];
+document.getElementById('sched').innerHTML=sched.map(s=>{
+  const past=new Date(s[0]+'T23:59:59')<new Date();
+  return `<li class="${past?'past':''}"><time>${s[1]}</time><div>${s[3]}<div class="who">${s[2]}</div></div></li>`}).join('');
+
+const courses=[
+  ['B','2027-01-10（日）上午','TAAO 冬季研討會：自己的牙套自己印（台北 集思北科大）','2,000（早鳥 12/31）','矯正學分申請中；半天，分數不多'],
+  ['B','2027-04-18（日）整天','TAAO 春季研討會：拔與不拔，五虎交鋒（台中 裕元花園酒店）','4,000（早鳥 1/31）','矯正學分申請中；拔牙判斷，臨床實用'],
+  ['B','2027-06-25～27','TAAO 年會＋亞太隱形矯正研討會（台北 艾麗希爾頓，全英文）','13,000；含會前會 18,000（超早鳥 12/31）','矯正學分申請中；分數可能最多，但只算第 7 款'],
+  ['C','2027 每月週一晚上','TAAO 線上課程（11 場）','多數 2,000','學分欄空白']
+];
+document.getElementById('courses').innerHTML=courses.map(c=>`<tr><td><span class="g g${c[0]}">${c[0]}</span></td><td class="nw">${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
