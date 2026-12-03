@@ -30,6 +30,17 @@ h2{font-size:22px;font-weight:800;margin:0 0 14px}
 .bar .soon{background:repeating-linear-gradient(135deg,var(--teal) 0 6px,transparent 6px 11px);opacity:.55}
 .m .note{font-size:14px;color:var(--mute)}
 .m.hot .lab b{color:var(--claret)}
+.track{display:grid;gap:20px;margin-top:8px}
+.tk .lab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
+.tk .lab b{white-space:nowrap}
+.tk.ok .lab b{color:var(--teal)}
+.tk.behind .lab b{color:var(--claret)}
+.tk .bar{position:relative;height:26px;background:var(--track);border-radius:4px;overflow:visible;margin:6px 0 6px}
+.tk .bar .now{position:absolute;top:0;bottom:0;left:0;background:var(--teal);border-radius:4px 0 0 4px}
+.tk.behind .bar .now{background:var(--claret)}
+.tk .mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
+.tk .mark::after{content:"★";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink)}
+.tk .note{font-size:13px;color:var(--mute)}
 .key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:14px}
 .key i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
@@ -67,6 +78,12 @@ a{color:var(--teal)}
   <div class="meters" id="meters"></div>
   <div class="key"><span><i style="background:var(--teal)"></i>已入帳</span><span id="pend"><i style="background:repeating-linear-gradient(135deg,var(--teal) 0 4px,transparent 4px 7px)"></i><em style="font-style:normal" id="pendt">12/8–9 年會預估（+26.6，還沒入帳）</em></span></div>
   <div class="big" id="big"></div>
+</section>
+
+<section class="band">
+  <h2>進度追蹤</h2>
+  <p class="lede" id="planline"></p>
+  <div class="track" id="track"></div>
 </section>
 
 <section class="band">
@@ -129,6 +146,27 @@ function render(D){
     const past=new Date(s[0]+'T23:59:59')<new Date();
     return `<li class="${past?'past':''}"><time>${esc(s[1])}</time><div>${esc(s[3])}<div class="who">${esc(s[2])}</div></div></li>`}).join('');
   document.getElementById('courses').innerHTML=D.courses.map(c=>`<tr><td><span class="g g${esc(c[0])}">${esc(c[0])}</span></td><td class="nw">${esc(c[1])}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td>${esc(c[4])}</td></tr>`).join('');
+  if(D.plan){
+    document.getElementById('planline').textContent=D.plan.yearly;
+    const s=new Date(D.plan.start),e=new Date(D.plan.deadline),span=(e-s)/864e5;
+    const frac=Math.max(0,Math.min(1,(today-s)/864e5/span));
+    const vals={total:D.total,q25:(D.meters[2]||{}).now||0};
+    document.getElementById('track').innerHTML=D.plan.targets.map(t=>{
+      const tgt=t.start+(t.need-t.start)*frac;      // 照進度今天該到幾分
+      const act=vals[t.metric], diff=act-tgt;
+      const ahead=diff>=-0.5;
+      const lab=diff>=0.5?`領先 ${diff.toFixed(0)} 分`:(diff<=-0.5?`落後 ${(-diff).toFixed(0)} 分`:'剛好跟上');
+      const yrs=[2027,2028,2029].map(y=>{
+        const yd=new Date(y,11,31),yf=Math.max(0,Math.min(1,(yd-s)/864e5/span));
+        return [y,(t.start+(t.need-t.start)*yf)];
+      });
+      const pa=Math.min(100,act/t.need*100), pt=Math.min(100,tgt/t.need*100);
+      return `<div class="tk ${ahead?'ok':'behind'}">
+        <div class="lab"><span>${esc(t.name)}</span><b>${lab}</b></div>
+        <div class="bar"><span class="now" style="width:${pa}%"></span><i class="mark" style="left:${pt}%"></i></div>
+        <div class="note">目前 ${act.toFixed(1).replace(/\.0$/,'')}${esc(t.unit)}　｜　照進度今天該到 ${tgt.toFixed(0)}${esc(t.unit)}　｜　年底目標：${yrs.map(y=>y[0]+'→'+y[1].toFixed(0)).join('、')}</div>
+      </div>`}).join('')+`<p class="foot">★ 是照進度今天該到的位置；綠條超過它就是領先。目標假設三年（2027–2029）平均補完，2030 只到 1/30。</p>`;
+  }
 }
 fetch('data.json?t='+Date.now()).then(r=>r.json()).then(render).catch(()=>{document.getElementById('upd').textContent='資料讀取失敗，請重新整理';});
 }
